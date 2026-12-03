@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Diagnose a Linux container architecture mismatch in a hands-on Arm64 deployment simulation.">
+<title>Arm64 Deployment Lab</title>
+<link rel="stylesheet" href="./lab.css">
+<script defer src="./lab.js"></script>
+<script type="module" src="./device.mjs"></script>
+</head>
+<body>
+<header class="bar"><a href="./" class="brand"><span aria-hidden="true">▦</span> Arm64 Deployment Lab</a><button type="button" id="reset">Restart lab</button></header>
+<main>
+<section class="intro" aria-labelledby="title">
+<p class="eyebrow">Interactive engineering lab <span> / </span> About 5 min</p>
+<h1 id="title">Diagnose an Arm64<br> deployment mismatch<span>.</span></h1>
+<p>You’re preparing a temperature monitor for an Arm64 Linux edge device. The container image is already built. Decide whether it’s ready to deploy.</p>
+</section>
+<section class="briefing" aria-labelledby="briefing-title">
+<div class="briefing-film">
+<h2 id="briefing-title">Mission briefing</h2>
+<video controls playsinline preload="none" poster="./briefing-poster.jpg" aria-label="16-second narrated mission briefing">
+<source src="./briefing.mp4" type="video/mp4">
+<track kind="captions" src="./briefing-en.vtt" srclang="en" label="English">
+Your browser can open the <a href="./briefing.mp4">briefing video</a> directly.
+</video>
+<details class="transcript"><summary>Read the briefing transcript</summary>
+<p>A 3D edge board rotates into view. The narrator says, “Your task is to deploy a temperature monitor to an Arm64 edge device. The container image is ready, but its build target is unknown. Inspect the image, choose a build target, and verify what runs on the device.” The status light turns green to illustrate a verified deployment.</p>
+</details>
+</div>
+<div class="briefing-plan">
+<p class="eyebrow">Field exercise · About 5 minutes</p>
+<h2>What you’ll learn</h2>
+<ul>
+<li>Diagnose an x86-64 and Arm64 mismatch using image metadata.</li>
+<li>Choose an Arm64 build target and verify the running Python environment.</li>
+<li>Test whether a temperature reading exactly at the alert threshold triggers an alert.</li>
+</ul>
+<a class="start-link" href="#simulation">Start the simulation</a>
+</div>
+</section>
+<section id="simulation" aria-labelledby="simulation-title" tabindex="-1">
+<h2 id="simulation-title" class="simulation-title">Deployment exercise</h2>
+<ol class="progress" aria-label="Lab progress">
+<li aria-current="step">Inspect</li><li>Rebuild</li><li>Verify</li><li>Test alerts</li><li>Apply it</li>
+</ol>
+<div class="workspace">
+<section class="device" aria-labelledby="device-title">
+<div class="device-header"><div><p class="eyebrow">Target device</p><h2 id="device-title">Edge temperature monitor</h2></div><span id="device-status">Awaiting image</span></div>
+<div class="scene" id="scene">
+<div class="fallback" aria-hidden="true"><div class="board"><div class="chip">ARM64</div><i></i><i></i><i></i><i></i></div></div>
+<div class="scene-guide" hidden id="scene-guide"><span>3D DEVICE VIEW</span><span>Drag to orbit · Scroll to zoom</span></div>
+<div class="hotspots" hidden id="hotspots">
+<button type="button" data-part="processor" aria-pressed="true" aria-label="Inspect Arm64 processor">1</button>
+<button type="button" data-part="ports" aria-pressed="false" aria-label="Inspect deployment ports">2</button>
+<button type="button" data-part="led" aria-pressed="false" aria-label="Inspect status indicator">3</button>
+</div>
+</div>
+<div class="device-controls" hidden id="view-controls">
+<div class="camera-tools" role="group" aria-label="3D camera controls">
+<button type="button" data-camera="left" aria-label="Orbit left" title="Orbit left">←</button>
+<button type="button" data-camera="right" aria-label="Orbit right" title="Orbit right">→</button>
+<button type="button" data-camera="up" aria-label="Orbit up" title="Orbit up">↑</button>
+<button type="button" data-camera="down" aria-label="Orbit down" title="Orbit down">↓</button>
+<button type="button" data-camera="closer" aria-label="Zoom in" title="Zoom in">+</button>
+<button type="button" data-camera="farther" aria-label="Zoom out" title="Zoom out">−</button>
+<button type="button" data-camera="home">Reset view</button>
+</div>
+<button type="button" id="explode" aria-pressed="false">Exploded view</button>
+</div>
+<div class="component" id="component">
+<div class="component-tabs" role="group" aria-label="Device components">
+<button type="button" data-part="processor" aria-pressed="true">Processor</button>
+<button type="button" data-part="ports" aria-pressed="false">Ports</button>
+<button type="button" data-part="led" aria-pressed="false">Status LED</button>
+</div>
+<p id="part-detail" role="status"><strong>Arm64 processor.</strong> This device expects a Linux image targeting Arm64.</p>
+</div>
+<dl class="specs"><div><dt>Target</dt><dd>linux/arm64</dd></div><div><dt>Application</dt><dd>Python monitor</dd></div></dl>
+</section>
+<section class="exercise" aria-labelledby="step-title">
+<div id="task"></div>
+<p id="feedback" class="feedback" role="status"></p>
+</section>
+</div>
+</section>
+<details class="evidence"><summary>Real Linux verification</summary><p>The browser actions simulate Docker. The output below was captured from the companion lab on native Ubuntu 24.04 runners on 2 December 2026.</p>
+<pre>x86-64 image: linux/amd64
+Guard: expected Arm64 Linux, found Linux/x86_64 (64-bit Python).
+
+Arm64 image: linux/arm64
+Runtime: Linux/aarch64 (64-bit Python)
+ALERT at 15s: 29.2 C
+ALERT at 20s: 28.1 C
+Readings: 5 | Alerts: 2 | Threshold: 28 C</pre></details>
+<footer>Independent portfolio sample · Simulated sensor readings</footer>
+</main>
+</body>
+</html>

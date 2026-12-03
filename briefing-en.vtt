@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:04.706
+Your task is to deploy a temperature monitor
+to an Arm64 edge device.
+
+00:00:05.266 --> 00:00:08.738
+The container image is ready,
+but its build target is unknown.
+
+00:00:10.200 --> 00:00:15.254
+Inspect the image, choose a build target,
+and verify what runs on the device.
