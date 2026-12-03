@@ -6,6 +6,7 @@
 <meta name="description" content="Diagnose a Linux container architecture mismatch in a hands-on Arm64 deployment simulation.">
 <title>Arm64 Deployment Lab</title>
 <link rel="stylesheet" href="./lab.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script defer src="./lab.js"></script>
 <script type="module" src="./device.mjs"></script>
 </head>
@@ -16,17 +17,25 @@
 <p class="eyebrow">Interactive engineering lab <span> / </span> About 5 min</p>
 <h1 id="title">Diagnose an Arm64<br> deployment mismatch<span>.</span></h1>
 <p>You’re preparing a temperature monitor for an Arm64 Linux edge device. The container image is already built. Decide whether it’s ready to deploy.</p>
+<ul class="proof-links" aria-label="Project links">
+<li><a class="badge" href="https://github.com/binu-joy/arm64-temperature-monitor/actions/workflows/verify.yml"><img src="https://github.com/binu-joy/arm64-temperature-monitor/actions/workflows/verify.yml/badge.svg" alt="Verify on native runners: CI status" height="20"></a></li>
+<li><a href="#evidence">Real Arm64 output</a></li>
+<li><a href="https://github.com/binu-joy/arm64-temperature-monitor/tree/main/learning-path">Learning Path (Markdown)</a></li>
+<li><a href="https://github.com/binu-joy/arm64-temperature-monitor">Companion code</a></li>
+</ul>
 </section>
 <section class="briefing" aria-labelledby="briefing-title">
 <div class="briefing-film">
 <h2 id="briefing-title">Mission briefing</h2>
-<video controls playsinline preload="none" poster="./briefing-poster.jpg" aria-label="16-second narrated mission briefing">
+<video controls playsinline preload="none" poster="./briefing-poster.jpg" aria-label="35-second narrated mission briefing">
 <source src="./briefing.mp4" type="video/mp4">
 <track kind="captions" src="./briefing-en.vtt" srclang="en" label="English">
 Your browser can open the <a href="./briefing.mp4">briefing video</a> directly.
 </video>
 <details class="transcript"><summary>Read the briefing transcript</summary>
-<p>A 3D edge board rotates into view. The narrator says, “Your task is to deploy a temperature monitor to an Arm64 edge device. The container image is ready, but its build target is unknown. Inspect the image, choose a build target, and verify what runs on the device.” The status light turns green to illustrate a verified deployment.</p>
+<p>A 3D edge board turns into view under the title “Deploy a temperature monitor to an Arm64 edge device.” The narrator says, “Here’s your mission. A temperature monitor needs to run on an Arm64 edge device. The container image is built, but nobody checked which chip it was built for.” A terminal inspects the image and shows <code>linux/amd64</code>, with a warning: built for x86-64, but the device needs Arm64.</p>
+<p>The narrator continues, “In the next five minutes, you’ll inspect the image, rebuild it for Arm64, and prove what’s really running, right down to the exact alert threshold.” Four steps appear: inspect the image, rebuild with <code>--platform linux/arm64</code>, prove the runtime is <code>Linux/aarch64</code> as the board’s status light turns green, and test the threshold, where a 26.0 °C reading raises an alert.</p>
+<p>“And every output you’ll see came from a real run on native Arm64 hardware. Let’s get started.” A closing card lists what was verified: the Arm64 runner reports <code>Linux/aarch64</code>, the x86-64 image is refused with exit code 2, and the 26.0 °C reading alerts at the exact threshold.</p>
 </details>
 </div>
 <div class="briefing-plan">
@@ -85,16 +94,58 @@ Your browser can open the <a href="./briefing.mp4">briefing video</a> directly.
 </section>
 </div>
 </section>
-<details class="evidence"><summary>Real Linux verification</summary><p>The browser actions simulate Docker. The output below was captured from the companion lab on native Ubuntu 24.04 runners on 2 December 2026.</p>
-<pre>x86-64 image: linux/amd64
+<section id="evidence" class="evidence" aria-labelledby="evidence-title" tabindex="-1">
+<p class="eyebrow">Verified on real hardware</p>
+<h2 id="evidence-title">The lab’s outputs come from real runs</h2>
+<p>The browser simulates Docker so the lab works anywhere. The same commands run on GitHub’s native x86-64 and Arm64 runners every time the <a href="https://github.com/binu-joy/arm64-temperature-monitor">companion repo</a> changes, and the workflow fails if any line differs. This output is from <a href="https://github.com/binu-joy/arm64-temperature-monitor/actions/runs/47089577467">workflow run 47089577467</a>, 3 December 2026.</p>
+<div class="runs">
+<figure><figcaption><strong>x86-64 runner</strong> <code>ubuntu-24.04</code></figcaption>
+<pre><span class="prompt">$ docker image inspect monitor:amd64 --format '{{.Os}}/{{.Architecture}}'</span>
+linux/amd64
+<span class="prompt">$ docker run --rm monitor:amd64</span>
 Guard: expected Arm64 Linux, found Linux/x86_64 (64-bit Python).
-
-Arm64 image: linux/arm64
+<span class="note"># exit code 2: the guard refuses the wrong build</span></pre></figure>
+<figure><figcaption><strong>Arm64 runner</strong> <code>ubuntu-24.04-arm</code></figcaption>
+<pre><span class="prompt">$ uname -m</span>
+aarch64
+<span class="prompt">$ docker image inspect monitor:arm64 --format '{{.Os}}/{{.Architecture}}'</span>
+linux/arm64
+<span class="prompt">$ docker run --rm monitor:arm64</span>
 Runtime: Linux/aarch64 (64-bit Python)
 ALERT at 15s: 29.2 C
 ALERT at 20s: 28.1 C
-Readings: 5 | Alerts: 2 | Threshold: 28 C</pre></details>
-<footer>Independent portfolio sample · Simulated sensor readings</footer>
+Readings: 5 | Alerts: 2 | Threshold: 28 C
+<span class="prompt">$ docker run --rm monitor:arm64 --require-arm64 --threshold 26 samples/telemetry.csv</span>
+Runtime: Linux/aarch64 (64-bit Python)
+<mark>ALERT at 10s: 26.0 C</mark>
+ALERT at 15s: 29.2 C
+ALERT at 20s: 28.1 C
+Readings: 5 | Alerts: 3 | Threshold: 26 C</pre></figure>
+</div>
+<div class="names">
+<h3>Why the names don’t match: one architecture, two names</h3>
+<table>
+<thead><tr><th scope="col">Architecture</th><th scope="col">Docker and Go</th><th scope="col">Linux kernel and Python</th></tr></thead>
+<tbody>
+<tr><th scope="row">64-bit Arm</th><td><code>arm64</code></td><td><code>aarch64</code></td></tr>
+<tr><th scope="row">64-bit x86</th><td><code>amd64</code></td><td><code>x86_64</code></td></tr>
+</tbody>
+</table>
+<p>So <code>linux/arm64</code> from Docker and <code>Linux/aarch64</code> from Python describe the same thing. Only the host check (<code>uname -m</code> on the runner) proves the code ran natively rather than under emulation.</p>
+</div>
+</section>
+<section class="build" aria-labelledby="build-title">
+<p class="eyebrow">Behind the lab</p>
+<h2 id="build-title">How I built and verified this</h2>
+<div class="build-grid">
+<article><h3>Learning design</h3><p>A five-minute scenario with one decision per step. You predict before you see the result, and wrong answers get a targeted hint rather than the answer. It works by keyboard, has captions and a transcript, respects reduced motion, and falls back to a flat board when WebGL is unavailable.</p></article>
+<article><h3>Code and CI</h3><p>A standard-library Python monitor with an architecture guard, a multi-platform Dockerfile, and unit tests that pin the <code>&gt;=</code> boundary. GitHub Actions builds and runs both images on native <code>ubuntu-24.04</code> and <code>ubuntu-24.04-arm</code> runners and checks every line of output.</p></article>
+<article><h3>Docs as code</h3><p>A companion <a href="https://github.com/binu-joy/arm64-temperature-monitor/tree/main/learning-path">Learning Path</a> written in Markdown, in the Arm Learning Paths format. It covers inspecting, rebuilding, verifying, boundary testing, and telling native execution from emulation.</p></article>
+<article><h3>3D and motion</h3><p>The board was modelled and lit in Blender, exported as glTF and brought to life in Three.js. Its status light and data traces respond to each step. The briefing film is built in Remotion (React) from Cycles renders of the same model. The ElevenLabs narration is a single take, and every on-screen beat is timed to its word timestamps.</p></article>
+<article><h3>AI-assisted, checked on hardware</h3><p>I used an AI coding assistant as a pair programmer for drafting and review. Every technical claim on this page is checked by the workflow on real Arm64 hardware, not taken on trust.</p></article>
+</div>
+</section>
+<footer>Built by <a href="https://github.com/binu-joy">Binu Joy</a> · Independent portfolio sample · Sensor readings are sample data; command output is from real runs</footer>
 </main>
 </body>
 </html>

@@ -1,13 +1,25 @@
 WEBVTT
 
-00:00:00.200 --> 00:00:04.706
-Your task is to deploy a temperature monitor
-to an Arm64 edge device.
+00:00:00.000 --> 00:00:00.975
+Here's your mission.
 
-00:00:05.266 --> 00:00:08.738
-The container image is ready,
-but its build target is unknown.
+00:00:01.579 --> 00:00:06.455
+A temperature monitor needs to run on an Arm64 edge device.
 
-00:00:10.200 --> 00:00:15.254
-Inspect the image, choose a build target,
-and verify what runs on the device.
+00:00:07.152 --> 00:00:12.365
+The container image is built, but nobody checked which chip it was built for.
+
+00:00:13.061 --> 00:00:16.022
+In the next five minutes, you'll inspect the image,
+
+00:00:16.300 --> 00:00:20.874
+rebuild it for Arm64, and prove what's really running,
+
+00:00:21.385 --> 00:00:24.427
+right down to the exact alert threshold.
+
+00:00:24.810 --> 00:00:30.952
+And every output you'll see came from a real run on native Arm64 hardware.
+
+00:00:31.335 --> 00:00:32.693
+Let's get started.

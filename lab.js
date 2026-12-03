@@ -58,8 +58,9 @@ function render(moveFocus = true) {
       <div class="options">${button("amd", "--platform linux/amd64")}${button("arm", "--platform linux/arm64")}</div>`,
     () => `<h2 id="step-title" tabindex="-1">Verify the deployment</h2>
       ${consoleOutput("docker buildx build --platform linux/arm64 --load …", "Image loaded") + consoleOutput("docker image inspect …", "linux/arm64")}
-      ${verified ? consoleOutput("docker run … --require-arm64 samples/telemetry.csv", "Runtime: Linux/aarch64 (64-bit Python)\nReadings: 5 | Alerts: 2 | Threshold: 28 C") +
-        `<p>Which output checks the environment Python actually sees?</p><div class="options">${button("metadata", "Image inspection output")}${button("runtime", "Python runtime output")}</div>`
+      ${verified ? consoleOutput("docker run … --require-arm64 samples/telemetry.csv", "Runtime: Linux/aarch64 (64-bit Python)\nALERT at 15s: 29.2 C\nALERT at 20s: 28.1 C\nReadings: 5 | Alerts: 2 | Threshold: 28 C") +
+        `<p class="tip"><strong>Same chip, two names.</strong> Docker says <code>arm64</code>. Linux and Python say <code>aarch64</code>.</p>
+        <p>Which output checks the environment Python actually sees?</p><div class="options">${button("metadata", "Image inspection output")}${button("runtime", "Python runtime output")}</div>`
         : `<p>The image target now matches the device. Run the monitor with its architecture guard.</p>${button("run", "Run monitor", "primary")}`}`,
     () => `<h2 id="step-title" tabindex="-1">Test an alert boundary</h2>
       <p>Predict what happens to the 10 s reading at exactly 26 °C. Set the threshold to 26 °C, then check your prediction.</p>
@@ -73,9 +74,9 @@ function render(moveFocus = true) {
       <ul class="debrief">
         <li><strong>Diagnosis.</strong> Image metadata identified the original x86-64 build.</li>
         <li><strong>Verification.</strong> The rebuilt image and running Python process both reported Arm64. Host configuration distinguishes native execution from emulation.</li>
-        <li><strong>Boundary test.</strong> The rule uses <code>temperature ≥ threshold</code>. At 26 °C, three readings trigger alerts, including the one at 10 s.</li>
+        <li><strong>Boundary test.</strong> The rule uses <code>temperature ≥ threshold</code>. At 26 °C, three readings trigger alerts, including the one at 10 s. The real Arm64 run shows the same result.</li>
       </ul>
-      ${button("evidence", "Compare with the real Linux output", "primary")}`
+      ${button("evidence", "Compare with the real Arm64 output", "primary")}`
   ];
   task.innerHTML = screens[stage]();
   announce("");
@@ -125,9 +126,9 @@ const actions = {
   native() { announce("An emulated process can report Arm64 on an x86-64 host. Check what the two outputs describe, then account for the host separately.", true); },
   emulated: advance,
   evidence() {
-    const evidence = document.querySelector(".evidence");
-    evidence.open = true;
-    evidence.querySelector("summary").focus();
+    const evidence = document.querySelector("#evidence");
+    evidence.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    evidence.focus({preventScroll: true});
   }
 };
 
@@ -146,7 +147,6 @@ document.querySelector("#reset").addEventListener("click", () => {
   inspected = false;
   verified = false;
   threshold = 28;
-  document.querySelector(".evidence").open = false;
   render();
 });
 render(false);
