@@ -41,3 +41,8 @@ footer a{color:inherit}
 @media(max-width:760px){.runs{grid-template-columns:1fr}}
 .device-header span[data-stage="1"]{background:#3b1c16;color:#ffcfc2;border-color:#b8573f}
 .intro>p:not(.eyebrow){max-width:60ch;color:var(--muted);font-size:1.05rem;line-height:1.55;margin-bottom:0}.runs{align-items:start}@media(max-width:900px){.build-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.build-grid{grid-template-columns:1fr}}
+
+.review-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin-top:1.15rem}
+.review-link{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .9rem;border:1px solid var(--line);border-radius:6px;color:var(--green);background:var(--panel);font-weight:750;text-decoration:none}
+.review-link:hover{border-color:var(--green)}
+#build-title{scroll-margin-top:1rem}

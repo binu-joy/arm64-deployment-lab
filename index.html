@@ -17,9 +17,13 @@
 <p class="eyebrow">Interactive engineering lab <span> / </span> About 5 min</p>
 <h1 id="title">Diagnose an Arm64<br> deployment mismatch<span>.</span></h1>
 <p>You’re preparing a temperature monitor for an Arm64 Linux edge device. The container image is already built. Decide whether it’s ready to deploy.</p>
+<nav class="review-actions" aria-label="Explore the project">
+<a class="start-link" href="#simulation">Start the simulation</a>
+<a class="review-link" href="#evidence">See verified results</a>
+<a class="review-link" href="#build-title">How it was built</a>
+</nav>
 <ul class="proof-links" aria-label="Project links">
 <li><a class="badge" href="https://github.com/binu-joy/arm64-temperature-monitor/actions/workflows/verify.yml"><img src="https://github.com/binu-joy/arm64-temperature-monitor/actions/workflows/verify.yml/badge.svg" alt="Verify on native runners: CI status" height="20"></a></li>
-<li><a href="#evidence">Real Arm64 output</a></li>
 <li><a href="https://github.com/binu-joy/arm64-temperature-monitor/tree/main/learning-path">Learning Path (Markdown)</a></li>
 <li><a href="https://github.com/binu-joy/arm64-temperature-monitor">Companion code</a></li>
 </ul>
@@ -131,7 +135,7 @@ Readings: 5 | Alerts: 3 | Threshold: 26 C</pre></figure>
 <tr><th scope="row">64-bit x86</th><td><code>amd64</code></td><td><code>x86_64</code></td></tr>
 </tbody>
 </table>
-<p>So <code>linux/arm64</code> from Docker and <code>Linux/aarch64</code> from Python describe the same thing. Only the host check (<code>uname -m</code> on the runner) proves the code ran natively rather than under emulation.</p>
+<p><code>linux/arm64</code> identifies the image target. <code>Linux/aarch64</code> identifies what Python sees at runtime, which can also be reported under emulation. Check the runner architecture and execution setup to establish whether the run was native.</p>
 </div>
 </section>
 <section class="build" aria-labelledby="build-title">
